@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored runtime assets, copied in by scripts/vendor-assets.mjs.
+    "public/pdfjs/**",
+    "public/tesseract/**",
   ]),
 ]);
 
