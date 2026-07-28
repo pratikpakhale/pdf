@@ -3,10 +3,8 @@ import { IntakePanel } from "@/components/intake-panel";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
 /**
- * Schematics rather than icons: each glyph draws what the operation does to a
- * page, the way a control panel legend would. Every one opens the same
- * workbench with a different starting position, because there is only ever one
- * room to walk into.
+ * Every one of these opens the same workbench with a different starting
+ * position — they are entry points, not separate tools.
  */
 const SHAPE = [
   {

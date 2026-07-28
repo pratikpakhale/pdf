@@ -177,15 +177,6 @@ function planGroups(
   return batches;
 }
 
-/** How many files land on disk. Images produce one per page, not one per group. */
-export function outputCount(
-  groups: OutputGroup[],
-  pages: PageItem[],
-  config: OutputConfig,
-) {
-  return config.format === "pdf" ? groups.length : pages.length;
-}
-
 /** Re-rendering preset, or null when pages are passed through untouched. */
 export function squeezeFor(config: OutputConfig): SqueezePreset | null {
   return config.quality === "original" ? null : config.quality;

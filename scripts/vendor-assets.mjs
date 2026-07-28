@@ -1,7 +1,7 @@
 /**
  * Copies every runtime asset pdf.js and Tesseract would otherwise fetch from a
- * CDN into public/, so the app can hold `connect-src 'self'` and keep the
- * outbound meter at zero. Run by postinstall; safe to re-run.
+ * CDN into public/, so the app can hold `connect-src 'self'` and make no
+ * outbound request at runtime. Run by postinstall; safe to re-run.
  */
 import { cp, mkdir, readdir, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";

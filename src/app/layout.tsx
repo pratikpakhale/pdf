@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
-import { InstrumentBar } from "@/components/instrument-bar";
+import { SiteHeader } from "@/components/site-header";
 import {
   KEYWORDS,
   SITE_DESCRIPTION,
@@ -89,8 +89,8 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="relative flex min-h-full flex-col">
-        <InstrumentBar />
+      <body className="flex min-h-full flex-col">
+        <SiteHeader />
         <div className="relative z-10 flex flex-1 flex-col">{children}</div>
         <Toaster
           position="bottom-center"

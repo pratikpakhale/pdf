@@ -63,6 +63,26 @@ export function displayPointToMedia(
   }
 }
 
+/** Media point to display point. The inverse of `displayPointToMedia`. */
+export function mediaPointToDisplay(
+  mx: number,
+  my: number,
+  width: number,
+  height: number,
+  angle: number,
+): { x: number; y: number } {
+  switch (normalizeRotation(angle)) {
+    case 90:
+      return { x: my, y: mx };
+    case 180:
+      return { x: width - mx, y: my };
+    case 270:
+      return { x: height - my, y: width - mx };
+    default:
+      return { x: mx, y: height - my };
+  }
+}
+
 /** A rectangle picked on screen, expressed as a media-space box. */
 export function displayRectToMediaBox(
   rect: Box,
@@ -84,6 +104,30 @@ export function displayRectToMediaBox(
   return {
     x,
     y,
+    width: Math.abs(a.x - b.x),
+    height: Math.abs(a.y - b.y),
+  };
+}
+
+/** A stored media-space box, back as the area it covers on screen. */
+export function mediaBoxToDisplayRect(
+  box: Box,
+  width: number,
+  height: number,
+  angle: number,
+): Box {
+  const a = mediaPointToDisplay(box.x, box.y, width, height, angle);
+  const b = mediaPointToDisplay(
+    box.x + box.width,
+    box.y + box.height,
+    width,
+    height,
+    angle,
+  );
+
+  return {
+    x: Math.min(a.x, b.x),
+    y: Math.min(a.y, b.y),
     width: Math.abs(a.x - b.x),
     height: Math.abs(a.y - b.y),
   };

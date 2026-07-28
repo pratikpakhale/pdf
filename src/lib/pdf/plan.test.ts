@@ -6,7 +6,6 @@ import {
   defaultsFor,
   finishFor,
   labelFor,
-  outputCount,
   planOutputs,
   presentSources,
   searchableApplies,
@@ -225,29 +224,6 @@ describe("planOutputs", () => {
     const [group] = planOutputs(reordered, docs, config());
     expect(group.refs.map((ref) => ref.pageIndex)).toEqual([2, 0, 0]);
     expect(group.refs.map((ref) => ref.docId)).toEqual(["d2", "d1", "d2"]);
-  });
-});
-
-describe("outputCount", () => {
-  const docs = [doc("d1", "report.pdf")];
-  const pages = [page("p1", "d1", 0), page("p2", "d1", 1), page("p3", "d1", 2)];
-
-  it("counts one file per group for PDFs", () => {
-    const settings = config({ split: "page" });
-    expect(outputCount(planOutputs(pages, docs, settings), pages, settings)).toBe(3);
-  });
-
-  it("counts one file per page for images", () => {
-    const settings = config({ format: "png", quality: "light" });
-    expect(outputCount(planOutputs(pages, docs, settings), pages, settings)).toBe(3);
-  });
-
-  it("never promises more files than the plan will produce", () => {
-    const two = [doc("d1", "a.pdf"), doc("d2", "b.pdf")];
-    const onlyFirst = [page("p1", "d1", 0)];
-    const settings = config({ split: "source" });
-    const groups = planOutputs(onlyFirst, two, settings);
-    expect(outputCount(groups, onlyFirst, settings)).toBe(groups.length);
   });
 });
 

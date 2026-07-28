@@ -3,26 +3,16 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Anodized bench — the machine's body */
   --color-steel-50: #f3f5f3;
   --color-steel-100: #e8ebe9;
-  --color-steel-200: #d6dbd8;
-  --color-steel-300: #b7c0bb;
-  --color-steel-400: #8e9a94;
-  --color-steel-500: #6d7a74;
-  --color-steel-600: #515c57;
-  --color-steel-700: #3a4541;
-  --color-steel-800: #232b28;
   --color-steel-900: #151a18;
   --color-steel-950: #0b0f0e;
 
-  /* Sheet — a document page, which is white in any theme */
+  /* A document page, which is white in either theme */
   --color-sheet: #ffffff;
 
-  /* Seal — the indicator lamp. The only accent in the system. */
+  /* Fixed variants, for use over a document or a scrim rather than the surface */
   --color-seal-lamp: #35e08f;
-
-  /* Breach as a fill, over a document rather than over the bench */
   --color-breach-solid: #d4342a;
 
   --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -30,8 +20,6 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 
   --radius-panel: 14px;
-
-  --ease-seal: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /*
@@ -83,7 +71,6 @@
     --seal-ink: #0a7346;
     --seal-wash: #e6f7ef;
     --breach: #d4342a;
-    --grain: rgba(21, 26, 24, 0.022);
   }
 
   :root[data-theme="dark"] {
@@ -105,7 +92,6 @@
     --seal-ink: #35e08f;
     --seal-wash: #10291f;
     --breach: #ff6f61;
-    --grain: rgba(255, 255, 255, 0.02);
   }
 
   html {
@@ -117,22 +103,6 @@
     background-color: var(--surface);
     color: var(--ink);
     font-family: var(--font-sans);
-  }
-
-  /* The bench has a machined grain. Very low contrast, felt not seen. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background-image: repeating-linear-gradient(
-      90deg,
-      var(--grain) 0px,
-      var(--grain) 1px,
-      transparent 1px,
-      transparent 3px
-    );
   }
 
   ::selection {
@@ -148,7 +118,6 @@
 }
 
 @layer components {
-  /* Display type is set expanded and tight — machined nameplate, not editorial. */
   .nameplate {
     font-family: var(--font-display);
     font-variation-settings: "wdth" 118;
@@ -164,7 +133,6 @@
     line-height: 0.94;
   }
 
-  /* Every number in this interface is an instrument reading. */
   .readout {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;

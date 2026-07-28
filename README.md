@@ -8,12 +8,9 @@ leaving the device.
 ## Why it is built this way
 
 Upload-based PDF sites ask you to trust a retention policy. PDF. removes the
-question: there is no server in a document's life, and the app proves it rather
-than claiming it.
+question: there is no server in a document's life, and two structural choices
+keep it that way rather than leaving it to good intentions.
 
-- **A live meter.** `src/lib/net-monitor.ts` wraps `fetch`, `XMLHttpRequest`,
-  `sendBeacon` and `WebSocket` at startup and weighs every request body. The
-  running total sits in the header on every page.
 - **A browser-enforced lock.** `next.config.ts` serves the app under
   `connect-src 'self'` and `form-action 'none'`, so exfiltration is blocked by
   the browser, not by our good intentions.

@@ -11,7 +11,7 @@ export const SITE_NAME = "PDF.";
 export const SITE_TITLE = "Merge, split and compress PDFs without uploading";
 
 export const SITE_DESCRIPTION =
-  "Merge, split, compress, crop, number, watermark and lock PDFs in your browser. No uploads, no account — with a live meter showing the bytes that leave.";
+  "Merge, split, compress, crop, number, watermark and lock PDFs in your browser. No uploads, no account — your files never leave the device.";
 
 export const SITE_TAGLINE = "No server ever sees your files";
 

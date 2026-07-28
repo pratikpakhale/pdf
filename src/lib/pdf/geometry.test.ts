@@ -4,6 +4,8 @@ import {
   displayRectToMediaBox,
   displaySize,
   isQuarterTurned,
+  mediaBoxToDisplayRect,
+  mediaPointToDisplay,
   normalizeRotation,
   type Box,
 } from "./geometry";
@@ -75,6 +77,46 @@ describe("displayPointToMedia", () => {
   });
 });
 
+describe("mediaPointToDisplay", () => {
+  it("undoes displayPointToMedia at every rotation", () => {
+    for (const angle of ANGLES) {
+      const view = displaySize(WIDTH, HEIGHT, angle);
+      for (const [dx, dy] of [
+        [0, 0],
+        [view.width, 0],
+        [0, view.height],
+        [view.width / 3, view.height / 7],
+      ]) {
+        const media = displayPointToMedia(dx, dy, WIDTH, HEIGHT, angle);
+        const back = mediaPointToDisplay(media.x, media.y, WIDTH, HEIGHT, angle);
+        expect(back.x).toBeCloseTo(dx, 6);
+        expect(back.y).toBeCloseTo(dy, 6);
+      }
+    }
+  });
+});
+
+describe("mediaBoxToDisplayRect", () => {
+  it("shows an unrotated top strip at the top of the display", () => {
+    const strip = mediaBoxToDisplayRect(
+      { x: 0, y: HEIGHT - 100, width: WIDTH, height: 100 },
+      WIDTH,
+      HEIGHT,
+      0,
+    );
+    expect(strip).toEqual({ x: 0, y: 0, width: WIDTH, height: 100 });
+  });
+
+  it("keeps the whole page whole at every rotation", () => {
+    for (const angle of ANGLES) {
+      const view = displaySize(WIDTH, HEIGHT, angle);
+      expect(
+        mediaBoxToDisplayRect({ x: 0, y: 0, width: WIDTH, height: HEIGHT }, WIDTH, HEIGHT, angle),
+      ).toEqual({ x: 0, y: 0, ...view });
+    }
+  });
+});
+
 describe("displayRectToMediaBox", () => {
   const halves: Array<[string, Box]> = [
     ["top half", { x: 0, y: 0, width: 1, height: 0.5 }],
@@ -125,6 +167,24 @@ describe("displayRectToMediaBox", () => {
         angle,
       );
       expect(box).toEqual({ x: 0, y: 0, width: WIDTH, height: HEIGHT });
+    }
+  });
+
+  it("round-trips through mediaBoxToDisplayRect at every rotation", () => {
+    for (const angle of ANGLES) {
+      const view = displaySize(WIDTH, HEIGHT, angle);
+      const rect = {
+        x: 0.1 * view.width,
+        y: 0.2 * view.height,
+        width: 0.5 * view.width,
+        height: 0.3 * view.height,
+      };
+      const box = displayRectToMediaBox(rect, WIDTH, HEIGHT, angle);
+      const back = mediaBoxToDisplayRect(box, WIDTH, HEIGHT, angle);
+      expect(back.x).toBeCloseTo(rect.x, 6);
+      expect(back.y).toBeCloseTo(rect.y, 6);
+      expect(back.width).toBeCloseTo(rect.width, 6);
+      expect(back.height).toBeCloseTo(rect.height, 6);
     }
   });
 

@@ -27,8 +27,8 @@ function loadPdfjs(): Promise<PdfjsModule> {
 
 /**
  * Every one of these would otherwise be fetched from a CDN at first use, which
- * would break `connect-src 'self'` and put bytes on the meter. They are copied
- * into public/ by scripts/vendor-assets.mjs.
+ * would break `connect-src 'self'`. They are copied into public/ by
+ * scripts/vendor-assets.mjs.
  */
 const ASSETS = {
   wasmUrl: "/pdfjs/wasm/",

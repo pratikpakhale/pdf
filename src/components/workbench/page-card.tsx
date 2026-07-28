@@ -5,7 +5,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Crop, RotateCw, Trash2 } from "lucide-react";
 import { renderThumbnail } from "@/lib/pdf/thumbnails";
-import { displaySize, isQuarterTurned } from "@/lib/pdf/geometry";
+import { displaySize, isQuarterTurned, mediaBoxToDisplayRect } from "@/lib/pdf/geometry";
 import type { PageItem } from "@/lib/pdf/types";
 import { usePageSelected, useSourceLabel, useWorkspace } from "@/lib/workspace/store";
 import { cn } from "@/lib/cn";
@@ -50,11 +50,11 @@ function Card({
   // The thumbnail already carries the page's own rotation, so only the turn the
   // user applied is added on top of it.
   const turned = isQuarterTurned(page.turn);
-  const { width: boxWidth, height: boxHeight } = displaySize(
-    page.width,
-    page.height,
-    page.rotation + page.turn,
-  );
+  const angle = page.rotation + page.turn;
+  const view = displaySize(page.width, page.height, angle);
+  const kept = page.crop
+    ? mediaBoxToDisplayRect(page.crop, page.width, page.height, angle)
+    : { x: 0, y: 0, ...view };
 
   return (
     <li
@@ -86,22 +86,34 @@ function Card({
             ? "outline outline-2 outline-ink"
             : "outline outline-1 outline-line hover:outline-ink-faint",
         )}
-        style={{ aspectRatio: `${boxWidth} / ${boxHeight}` }}
+        style={{ aspectRatio: `${kept.width} / ${kept.height}` }}
       >
         {thumbnail && (
-          // Thumbnails are blob: URLs rendered on this device. Routing them
-          // through next/image would send page contents to an image proxy.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={thumbnail}
-            alt=""
-            draggable={false}
-            className="absolute top-1/2 left-1/2 max-w-none"
+          // The card is the kept area, so the whole page is laid out inside it
+          // and pulled across until only that area is left showing.
+          <div
+            className="absolute"
             style={{
-              width: turned ? `${(boxHeight / boxWidth) * 100}%` : "100%",
-              transform: `translate(-50%, -50%) rotate(${page.turn}deg)`,
+              left: `${(-kept.x / kept.width) * 100}%`,
+              top: `${(-kept.y / kept.height) * 100}%`,
+              width: `${(view.width / kept.width) * 100}%`,
+              height: `${(view.height / kept.height) * 100}%`,
             }}
-          />
+          >
+            {/* Thumbnails are blob: URLs rendered on this device. Routing them
+                through next/image would send page contents to an image proxy. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={thumbnail}
+              alt=""
+              draggable={false}
+              className="absolute top-1/2 left-1/2 max-w-none"
+              style={{
+                width: turned ? `${(view.height / view.width) * 100}%` : "100%",
+                transform: `translate(-50%, -50%) rotate(${page.turn}deg)`,
+              }}
+            />
+          </div>
         )}
 
         {!thumbnail && !failed && (

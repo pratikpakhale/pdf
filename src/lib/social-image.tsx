@@ -9,13 +9,6 @@ const BENCH = "#0b0f0e";
 const INK = "#f3f5f3";
 const MUTED = "#6d7a74";
 const LAMP = "#35e08f";
-const RULE = "rgba(243,245,243,0.12)";
-
-const READOUTS = [
-  { label: "Uploaded", value: "0 B", lit: true },
-  { label: "Size limit", value: "Your RAM" },
-  { label: "Account", value: "None" },
-];
 
 function Mark({ size }: { size: number }) {
   return (
@@ -72,31 +65,6 @@ export function renderSocialImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", borderTop: `1px solid ${RULE}`, paddingTop: 32, gap: 96 }}>
-          {READOUTS.map((readout) => (
-            <div
-              key={readout.label}
-              style={{ display: "flex", flexDirection: "column", gap: 10 }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  fontSize: 20,
-                  letterSpacing: "0.18em",
-                  textTransform: "uppercase",
-                  color: MUTED,
-                }}
-              >
-                {readout.label}
-              </div>
-              <div
-                style={{ display: "flex", fontSize: 36, color: readout.lit ? LAMP : INK }}
-              >
-                {readout.value}
-              </div>
-            </div>
-          ))}
-        </div>
       </div>
     ),
     SOCIAL_IMAGE_SIZE,

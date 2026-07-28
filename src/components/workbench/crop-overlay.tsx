@@ -4,13 +4,33 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { renderThumbnail } from "@/lib/pdf/thumbnails";
-import { displaySize, isQuarterTurned, type Box } from "@/lib/pdf/geometry";
+import {
+  displaySize,
+  isQuarterTurned,
+  mediaBoxToDisplayRect,
+  type Box,
+} from "@/lib/pdf/geometry";
 import type { PageItem } from "@/lib/pdf/types";
 
 const MIN = 0.02;
+const MAX_WIDTH = 900;
 
 function clamp(value: number) {
   return Math.min(1, Math.max(0, value));
+}
+
+/** A page that is already cropped opens showing the area it is keeping. */
+function startingRect(page: PageItem): Box | null {
+  if (!page.crop) return null;
+  const angle = page.rotation + page.turn;
+  const view = displaySize(page.width, page.height, angle);
+  const kept = mediaBoxToDisplayRect(page.crop, page.width, page.height, angle);
+  return {
+    x: kept.x / view.width,
+    y: kept.y / view.height,
+    width: kept.width / view.width,
+    height: kept.height / view.height,
+  };
 }
 
 /**
@@ -33,7 +53,9 @@ export function CropOverlay({
   onClose: () => void;
 }) {
   const [image, setImage] = useState<string | null>(null);
-  const [rect, setRect] = useState<Box | null>(null);
+  const [rect, setRect] = useState<Box | null>(() => startingRect(page));
+  const [fitted, setFitted] = useState<{ width: number; height: number } | null>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const origin = useRef<{ x: number; y: number } | null>(null);
 
@@ -58,6 +80,27 @@ export function CropOverlay({
   const angle = page.rotation + page.turn;
   const view = displaySize(page.width, page.height, angle);
   const turned = isQuarterTurned(page.turn);
+
+  // The surface holds nothing in flow, so an aspect ratio alone would leave it
+  // with no size at all. It is fitted to the space around it instead.
+  useEffect(() => {
+    const node = frame.current;
+    if (!node) return;
+
+    const fit = () => {
+      const scale = Math.min(
+        node.clientWidth / view.width,
+        node.clientHeight / view.height,
+        MAX_WIDTH / view.width,
+      );
+      if (scale > 0) setFitted({ width: view.width * scale, height: view.height * scale });
+    };
+
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [view.width, view.height]);
 
   const pointAt = (event: React.PointerEvent) => {
     const bounds = surface.current!.getBoundingClientRect();
@@ -100,48 +143,53 @@ export function CropOverlay({
         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <div className="flex min-h-0 flex-1 items-center justify-center p-6">
-          <div
-            ref={surface}
-            onPointerDown={start}
-            onPointerMove={move}
-            onPointerUp={end}
-            className="relative max-h-full cursor-crosshair touch-none overflow-hidden bg-sheet select-none"
-            style={{ aspectRatio: `${view.width} / ${view.height}`, maxWidth: "min(100%, 900px)" }}
-          >
-            {image && (
-              // A blob: URL rendered on this device; next/image would proxy it.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={image}
-                alt=""
-                draggable={false}
-                className="absolute top-1/2 left-1/2 max-w-none"
-                style={{
-                  width: turned ? `${(view.height / view.width) * 100}%` : "100%",
-                  transform: `translate(-50%, -50%) rotate(${page.turn}deg)`,
-                }}
-              />
-            )}
+        <div className="flex min-h-0 flex-1 p-6">
+          <div ref={frame} className="relative min-h-0 flex-1">
+            {fitted && (
+              <div
+                ref={surface}
+                onPointerDown={start}
+                onPointerMove={move}
+                onPointerUp={end}
+                onPointerCancel={end}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 cursor-crosshair touch-none overflow-hidden bg-sheet select-none"
+                style={{ width: fitted.width, height: fitted.height }}
+              >
+                {image && (
+                  // A blob: URL rendered on this device; next/image would proxy it.
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={image}
+                    alt=""
+                    draggable={false}
+                    className="absolute top-1/2 left-1/2 max-w-none"
+                    style={{
+                      width: turned ? `${(view.height / view.width) * 100}%` : "100%",
+                      transform: `translate(-50%, -50%) rotate(${page.turn}deg)`,
+                    }}
+                  />
+                )}
 
-            {rect && (
-              <>
-                <div
-                  className="pointer-events-none absolute inset-0 bg-steel-950/55"
-                  style={{
-                    clipPath: `polygon(0% 0%, 0% 100%, ${rect.x * 100}% 100%, ${rect.x * 100}% ${rect.y * 100}%, ${(rect.x + rect.width) * 100}% ${rect.y * 100}%, ${(rect.x + rect.width) * 100}% ${(rect.y + rect.height) * 100}%, ${rect.x * 100}% ${(rect.y + rect.height) * 100}%, ${rect.x * 100}% 100%, 100% 100%, 100% 0%)`,
-                  }}
-                />
-                <div
-                  className="pointer-events-none absolute border border-seal-lamp"
-                  style={{
-                    left: `${rect.x * 100}%`,
-                    top: `${rect.y * 100}%`,
-                    width: `${rect.width * 100}%`,
-                    height: `${rect.height * 100}%`,
-                  }}
-                />
-              </>
+                {rect && (
+                  <>
+                    <div
+                      className="pointer-events-none absolute inset-0 bg-steel-950/55"
+                      style={{
+                        clipPath: `polygon(0% 0%, 0% 100%, ${rect.x * 100}% 100%, ${rect.x * 100}% ${rect.y * 100}%, ${(rect.x + rect.width) * 100}% ${rect.y * 100}%, ${(rect.x + rect.width) * 100}% ${(rect.y + rect.height) * 100}%, ${rect.x * 100}% ${(rect.y + rect.height) * 100}%, ${rect.x * 100}% 100%, 100% 100%, 100% 0%)`,
+                      }}
+                    />
+                    <div
+                      className="pointer-events-none absolute border border-seal-lamp"
+                      style={{
+                        left: `${rect.x * 100}%`,
+                        top: `${rect.y * 100}%`,
+                        width: `${rect.width * 100}%`,
+                        height: `${rect.height * 100}%`,
+                      }}
+                    />
+                  </>
+                )}
+              </div>
             )}
           </div>
         </div>

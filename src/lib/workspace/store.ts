@@ -25,7 +25,6 @@ import {
   baseNameFor,
   defaultsFor,
   labelFor,
-  outputCount,
   planOutputs,
   presentSources,
   type OutputConfig,
@@ -458,16 +457,6 @@ function summarize(outcome: ExportOutcome, config: OutputConfig) {
 
 function describe(error: unknown) {
   return error instanceof Error ? error.message : "Something went wrong";
-}
-
-export function useOutputCount() {
-  const pages = useWorkspace((state) => state.pages);
-  const docs = useWorkspace((state) => state.docs);
-  const config = useWorkspace((state) => state.config);
-  return useMemo(
-    () => outputCount(planOutputs(pages, docs, config), pages, config),
-    [pages, docs, config],
-  );
 }
 
 /** Whether the grid will accept page edits right now. */
